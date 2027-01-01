@@ -33,3 +33,9 @@ pushes to `main`, and Vercel redeploys the site.
 - Take a story down: `python3 tools/update_news.py --remove <id>` (the id is in `news-data.js`)
 - House rules: one card per story, headline + summary of 60 words or fewer + a visual (CSEP photo or a stat infographic). Facts only, no opinions or hype; the helper rejects opinion words. Tapping the bottom of a card opens the original story.
   Only CSEP's own photos from `assets/` are used; other stories get a brand block.
+
+### "From CSEP" cards
+`promo-data.js` holds CSEP's own full-screen cards (Apply for selection, clinics, partnership,
+Centre of Excellence). One appears after every 8th story. Only cards with `"approved": true` go live;
+preview drafts at `news.html?preview=promos`. Each card links to a page that opens the right form:
+`champions.html?open=apply`, `index.html?open=partner`, `index.html?open=coe`, `index.html?open=contact`.

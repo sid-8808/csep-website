@@ -66,6 +66,16 @@ section > div{padding-top:56px !important;padding-bottom:56px !important}
 .nw-more{margin:auto -26px -22px;padding:14px 26px;font-size:14px;color:#4A4F63;background:#F4F6FB;border-top:1px solid #E3E7F1;text-decoration:none;display:block}
 .nw-more:hover{background:#E8EDF8}
 .nw-more b{color:#143CAA;text-decoration:underline}
+.nw-promo{background:#0E1748;color:#fff}
+.nw-promo .nw-body h2{color:#fff}
+.nw-promo .nw-body p{color:#C9CFE6}
+.nw-promo .nw-tag{background:#fff;color:#14215C}
+.nw-draft{position:absolute;right:14px;top:14px;z-index:2;background:#FFD23F;color:#221F1F;font-weight:700;font-size:12px;padding:4px 8px;letter-spacing:.06em}
+.nw-kick{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#1EA0DC}
+.nw-actions{margin-top:auto;display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding-top:8px}
+.nw-cta{background:#1EA0DC;color:#0E1748;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:19px;letter-spacing:.05em;text-transform:uppercase;padding:12px 22px;text-decoration:none;border-radius:2px}
+.nw-cta:hover{background:#fff;color:#0E1748}
+.nw-skip{background:none;border:1px solid rgba(255,255,255,.4);color:#fff;font:inherit;font-size:14px;padding:10px 16px;cursor:pointer;border-radius:2px;min-height:44px}
 .nw-empty{text-align:center;padding:60px 20px;color:#4A4F63}
 .nw-note{max-width:980px;margin:0 auto;padding:0 24px 48px;font-size:13px;color:#6B7088}
 @media (max-width:899px){
@@ -125,9 +135,14 @@ section > div{padding-top:56px !important;padding-bottom:56px !important}
   </footer>
 </div>
 <script src="news-data.js"></script>
+<script src="promo-data.js"></script>
 <script>
 (function () {
   var data = window.CSEP_NEWS || { items: [] };
+  var promoCfg = window.CSEP_PROMOS || { items: [] };
+  var preview = new URLSearchParams(location.search).get('preview') === 'promos';
+  var promos = (promoCfg.items || []).filter(function (x) { return x.approved === true || preview; });
+  var every = Math.max(3, +promoCfg.every || 8);
   var cats = [['All', 'All'], ['CSEP', 'CSEP'], ['India', 'Indian squash'], ['World', 'World squash']];
   var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -160,10 +175,27 @@ section > div{padding-top:56px !important;padding-bottom:56px !important}
         '<a class="nw-more" href="' + esc(url) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '>Tap to read the full story at <b>' + esc(x.source) + '</b>' + (ext ? ' ↗' : '') + '</a>' +
       '</div></article>';
   }
+  function promoCard(x) {
+    var img = safeImg(x.image), url = safeUrl(x.href);
+    return '<article class="nw-card nw-promo" aria-label="From CSEP">' +
+      '<div class="nw-media"><span class="nw-tag">From CSEP</span>' + (x.approved === true ? '' : '<span class="nw-draft">DRAFT · NOT LIVE</span>') + (img ? '<img src="' + esc(img) + '" alt="" loading="lazy">' : '') + '</div>' +
+      '<div class="nw-body">' +
+        '<div class="nw-kick">' + esc(x.kicker) + '</div>' +
+        '<h2>' + esc(x.title) + '</h2>' +
+        '<p>' + esc(x.text) + '</p>' +
+        '<div class="nw-actions"><a class="nw-cta" href="' + esc(url) + '">' + esc(x.cta) + '</a><button type="button" class="nw-skip">Skip ›</button></div>' +
+      '</div></article>';
+  }
   function renderList() {
     var items = data.items.filter(function (x) { return current === 'All' || x.category === current; })
       .sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
-    document.getElementById('nwList').innerHTML = items.length ? items.map(card).join('') : '<div class="nw-empty">No stories here yet. Check back tomorrow morning.</div>';
+    var html = [], pi = 0;
+    items.forEach(function (x, i) {
+      html.push(card(x));
+      if (promos.length && (i + 1) % every === 0 && i < items.length - 1) { html.push(promoCard(promos[pi % promos.length])); pi++; }
+    });
+    if (preview) promos.slice(pi).forEach(function (x) { html.push(promoCard(x)); });
+    document.getElementById('nwList').innerHTML = items.length ? html.join('') : '<div class="nw-empty">No stories here yet. Check back tomorrow morning.</div>';
   }
   document.getElementById('nwFilters').addEventListener('click', function (e) {
     var b = e.target.closest('.nw-chip'); if (!b) return;
@@ -172,6 +204,11 @@ section > div{padding-top:56px !important;padding-bottom:56px !important}
     try { history.replaceState(null, '', u); } catch (err) {}
     renderFilters(); renderList();
     var top = document.querySelector('.nw-top'); if (window.scrollY > top.offsetTop + top.offsetHeight) window.scrollTo({ top: top.offsetTop + top.offsetHeight - document.querySelector('.site-header').offsetHeight });
+  });
+  document.getElementById('nwList').addEventListener('click', function (e) {
+    var b = e.target.closest('.nw-skip'); if (!b) return;
+    var next = b.closest('.nw-card').nextElementSibling;
+    if (next) { var off = document.querySelector('.site-header').offsetHeight + document.querySelector('.nw-filters').offsetHeight + 8; window.scrollTo({ top: next.getBoundingClientRect().top + window.scrollY - off, behavior: 'smooth' }); }
   });
   if (data.updated) { var d = new Date(data.updated); if (!isNaN(d)) document.getElementById('nwUpdated').textContent = 'Last update: ' + d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' }) + '.'; }
   var t = document.getElementById('navToggle'), l = document.getElementById('navLinks'), ic = document.getElementById('navIcon');

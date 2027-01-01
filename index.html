@@ -548,6 +548,10 @@ window.__render=function(){
  root.querySelectorAll('[data-h]').forEach(function(e){var f=H[+e.getAttribute('data-h')];if(f)e.addEventListener('click',function(ev){f(ev)})});
 };
 __render();
+var q0=new URLSearchParams(location.search).get('open');
+if(q0==='partner')comp.setState({contactOpen:true,ctype:'Partnership',cSent:false});
+else if(q0==='coe')comp.setState({coeOpen:true,coeSent:false});
+else if(q0==='contact')comp.setState({contactOpen:true,ctype:'',cSent:false});
 })();
 </script>
 </body>
