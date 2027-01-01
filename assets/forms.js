@@ -1,13 +1,17 @@
-/* Sends CSEP website forms to the programme inbox by email (FormSubmit).
+/* Saves CSEP website forms to the CSEP Supabase project (table website_submission,
+   CVs in the private bucket website-cv), where staff see them in the csep-dashboard Inbox.
+   If WEB3FORMS_KEY is set, an email alert also goes to the programme inbox.
    csepSend(subject, root, extra) -> Promise<boolean>
    - root: element or selector holding the form fields (inputs, selects, textareas with an id)
-   - extra: optional { "Label": "value" } added to the email (e.g. the clinic picked)
-   Forms with a file input are posted as multipart to a hidden iframe (FormSubmit emails the file
-   as an attachment, 10 MB max); others use FormSubmit's AJAX endpoint. */
+   - extra: optional { "Label": "value" } saved with the answers (e.g. the clinic picked) */
 (function () {
   var INBOX = 'squashexcellence@gmail.com';
-  var AJAX = 'https://formsubmit.co/ajax/' + INBOX;
-  var POST = 'https://formsubmit.co/' + INBOX;
+  var SB_URL = 'https://varrmkgbdkzqaszftufz.supabase.co';
+  // Public (anon) key: safe in the page. Row-level security only lets the public insert.
+  var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZhcnJta2diZGt6cWFzemZ0dWZ6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcxOTU1NTgsImV4cCI6MjEwMjc3MTU1OH0.-IuaZvgT-13sA62VVveNdq_S9ULlbv2FD96RKEianD4';
+  // Free Web3Forms access key for squashexcellence@gmail.com (web3forms.com). Empty = no email alert.
+  var WEB3FORMS_KEY = '';
+  var HEAD = { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY };
 
   function labelFor(el) {
     var l = el.id && document.querySelector('label[for="' + el.id + '"]');
@@ -42,63 +46,69 @@
     else if (b.getAttribute('data-label')) { b.textContent = b.getAttribute('data-label'); b.disabled = false; }
   }
 
-  var ENABLED = false; // FormSubmit went offline (Dec 2026). Set true once a working backend is wired.
+  function formType(subject) {
+    return /^Application/.test(subject) ? 'scholarship' : /^Clinic/.test(subject) ? 'clinic' : /^Centre/.test(subject) ? 'coe' : 'contact';
+  }
+  function uuid() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2);
+  }
+  function fail(root) {
+    busy(root, false);
+    alert('Sorry, this could not be sent. Please check your connection and try again, or email ' + INBOX + '.');
+    return false;
+  }
 
   window.csepSend = function (subject, root, extra) {
     root = typeof root === 'string' ? document.querySelector(root) : root;
     if (!root) return Promise.resolve(false);
     var list = fields(root);
     if (!validate(list)) return Promise.resolve(false);
-    if (!ENABLED) {
-      alert('Online forms are being set up. Please email your details' + (subject.indexOf('Application') === 0 ? ' and CV' : '') + ' to ' + INBOX + ' with the subject "' + subject + '". We reply within 9 working days.');
-      return Promise.resolve(false);
-    }
     busy(root, true);
 
-    var data = [];
-    Object.keys(extra || {}).forEach(function (k) { data.push([k, extra[k]]); });
-    var file = null;
+    var answers = {};
+    Object.keys(extra || {}).forEach(function (k) { answers[k] = String(extra[k]); });
+    var fileEl = null;
     list.forEach(function (el) {
-      if (el.type === 'file') { if (el.files && el.files[0]) file = el; return; }
+      if (el.type === 'file') { if (el.files && el.files[0]) fileEl = el; return; }
       var v = el.type === 'checkbox' ? (el.checked ? 'Yes' : 'No') : el.type === 'radio' ? (el.checked ? el.value : null) : el.value;
       if (v === null) return;
-      data.push([labelFor(el), v]);
+      var k = labelFor(el), n = 2;
+      while (answers.hasOwnProperty(k)) k = labelFor(el) + ' (' + (n++) + ')';
+      answers[k] = String(v).slice(0, 4000);
     });
-    var reply = list.filter(function (el) { return el.type === 'email' && el.value; })[0];
-    var meta = [['_subject', 'CSEP website: ' + subject], ['_template', 'table'], ['_captcha', 'false']];
-    if (reply) meta.push(['_replyto', reply.value]);
+    var replyEl = list.filter(function (el) { return el.type === 'email' && el.value; })[0];
+    var reply = replyEl ? replyEl.value : null;
+    var cvPath = null;
 
-    if (file) {
-      // Multipart post into a hidden iframe so the CV travels as an email attachment.
-      return new Promise(function (resolve) {
-        var name = 'csep-post-' + Date.now();
-        var frame = document.createElement('iframe');
-        frame.name = name; frame.style.display = 'none'; frame.setAttribute('aria-hidden', 'true');
-        var form = document.createElement('form');
-        form.method = 'POST'; form.action = POST; form.enctype = 'multipart/form-data'; form.target = name; form.style.display = 'none';
-        meta.concat(data).forEach(function (kv) {
-          var i = document.createElement('input'); i.type = 'hidden'; i.name = kv[0]; i.value = kv[1]; form.appendChild(i);
-        });
-        var f = document.createElement('input'); f.type = 'file'; f.name = 'attachment';
-        try { var dt = new DataTransfer(); dt.items.add(file.files[0]); f.files = dt.files; } catch (e) { f = null; }
-        if (f) form.appendChild(f);
-        var done = false;
-        frame.onload = function () { if (done) return; done = true; busy(root, false); resolve(true); setTimeout(function () { frame.remove(); form.remove(); }, 1000); };
-        document.body.appendChild(frame); document.body.appendChild(form);
-        form.submit();
-        setTimeout(function () { if (!done) { done = true; busy(root, false); resolve(true); } }, 20000);
-      });
+    var upload = Promise.resolve(true);
+    if (fileEl) {
+      var file = fileEl.files[0];
+      var safe = file.name.toLowerCase().replace(/[^a-z0-9.]+/g, '-').slice(-60);
+      cvPath = 'cv/' + new Date().toISOString().slice(0, 10) + '/' + uuid() + '-' + safe;
+      upload = fetch(SB_URL + '/storage/v1/object/website-cv/' + cvPath, {
+        method: 'POST', headers: Object.assign({ 'Content-Type': file.type || 'application/octet-stream', 'x-upsert': 'false' }, HEAD), body: file
+      }).then(function (r) { return r.ok; }).catch(function () { return false; });
+      answers['CV file'] = file.name;
     }
 
-    var body = {};
-    meta.concat(data).forEach(function (kv) { body[kv[0]] = kv[1]; });
-    return fetch(AJAX, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(body) })
-      .then(function (r) { return r.ok; })
-      .catch(function () { return false; })
-      .then(function (ok) {
+    return upload.then(function (ok) {
+      if (!ok) return fail(root);
+      return fetch(SB_URL + '/rest/v1/website_submission', {
+        method: 'POST',
+        headers: Object.assign({ 'Content-Type': 'application/json', Prefer: 'return=minimal' }, HEAD),
+        body: JSON.stringify({ form: formType(subject), subject: subject.slice(0, 200), data: answers, reply_email: reply, cv_path: cvPath })
+      }).then(function (r) { return r.ok; }).catch(function () { return false; }).then(function (saved) {
+        if (!saved) return fail(root);
+        if (WEB3FORMS_KEY) {
+          var mail = Object.assign({ access_key: WEB3FORMS_KEY, subject: 'CSEP website: ' + subject, from_name: 'CSEP website' }, answers);
+          if (reply) mail.replyto = reply;
+          if (cvPath) mail['CV'] = 'Saved with the application. Open it from the csep-dashboard Inbox.';
+          fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(mail) }).catch(function () {});
+        }
         busy(root, false);
-        if (!ok) alert('Sorry, this could not be sent. Please check your connection and try again, or email ' + INBOX + '.');
-        return ok;
+        return true;
       });
+    });
   };
 })();
