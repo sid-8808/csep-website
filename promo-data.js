@@ -6,17 +6,17 @@ window.CSEP_PROMOS = {
  "items": [
   {
    "id": "apply-champions",
-   "approved": false,
-   "kicker": "CSEP Champions",
-   "title": "Apply for selection to the Champions programme",
+   "approved": true,
+   "kicker": "CSEP scholarship",
+   "title": "Apply for a CSEP Champions scholarship",
    "text": "Champions get coaching, strength and conditioning, sports science and competition support, funded by Chiripal. Selection is based on results, rankings and coach assessment.",
-   "cta": "Apply for selection",
+   "cta": "Apply for scholarship",
    "href": "champions.html?open=apply",
    "image": "assets/players/hero-suraj.jpg"
   },
   {
    "id": "clinics",
-   "approved": false,
+   "approved": true,
    "kicker": "Clinics & camps",
    "title": "Two-day squash clinics in your city",
    "text": "Clinics with guest coaches, held right before major tournaments in Gujarat. Open to juniors and adults.",

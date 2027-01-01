@@ -517,14 +517,14 @@ class Component extends DCLogic {
       openPartner: function () { self.setState({ contactOpen: true, ctype: 'Partnership', cSent: false }); },
       openContact: function () { self.setState({ contactOpen: true, ctype: '', cSent: false }); },
       closeContact: function () { self.setState({ contactOpen: false }); },
-      submitContact: function () { self.setState({ cSent: true }); },
+      submitContact: function (ev) { csepSend('Contact: ' + (self.state.ctype || 'General'), ev.target.closest('[role="dialog"]'), { 'Enquiry type': self.state.ctype || 'Not selected' }).then(function (ok) { if (ok) self.setState({ cSent: true }); }); },
       coeOpen: this.state.coeOpen, coeTypes: coeTypes, coeSent: this.state.coeSent, coeNotSent: !this.state.coeSent,
       coeHasType: !!ct, coeNoType: !ct,
       coeIndiv: ct === 'indiv', coeBrand: ct === 'brand', coeInv: ct === 'inv', coeCoach: ct === 'coach', coeInst: ct === 'inst',
       coeThanks: thanks[ct] || thanks.indiv,
       openCoe: function () { self.setState({ coeOpen: true, coeSent: false }); },
       closeCoe: function () { self.setState({ coeOpen: false }); },
-      submitCoe: function () { self.setState({ coeSent: true }); }
+      submitCoe: function (ev) { var ty = coeTypes.filter(function (c) { return c.on === 'true'; })[0]; if (!ty) { alert('Please choose who you are registering as.'); return; } csepSend('Centre of Excellence interest: ' + ty.label, ev.target.closest('[role="dialog"]'), { 'Registering as': ty.label }).then(function (ok) { if (ok) self.setState({ coeSent: true }); }); }
     };
   }
 }
@@ -554,5 +554,6 @@ else if(q0==='coe')comp.setState({coeOpen:true,coeSent:false});
 else if(q0==='contact')comp.setState({contactOpen:true,ctype:'',cSent:false});
 })();
 </script>
+<script src="assets/forms.js"></script>
 </body>
 </html>

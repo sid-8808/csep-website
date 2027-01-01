@@ -183,7 +183,7 @@ section > div{padding-top:56px !important;padding-bottom:56px !important}
             <div style="display: flex; flex-direction: column; gap: 16px; padding: 24px 0;">
               <span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; letter-spacing: .2em; color: #143CAA; font-size: 15px;">APPLICATION RECEIVED</span>
               <h3 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 44px; line-height: 1; text-transform: uppercase; color: #14215C;">Thank you for applying</h3>
-              <p style="margin: 0; color: #4A4F63; line-height: 1.6; max-width: 560px;">Our team reviews every application. Shortlisted players will be contacted on WhatsApp within [N WEEKS] for a coach assessment.</p>
+              <p style="margin: 0; color: #4A4F63; line-height: 1.6; max-width: 560px;">Our team reviews every application. Shortlisted players will be contacted on WhatsApp within 9 working days for a coach assessment.</p>
               <button type="button" onClick="{{closeApply}}" style="align-self: flex-start; height: 48px; padding: 0 22px; border: 2px solid #143CAA; background: transparent; color: #143CAA; font-weight: 700; font-size: 16px; font-family: inherit; cursor: pointer;">Close</button>
             </div>
           </sc-if>
@@ -551,7 +551,7 @@ class Component extends DCLogic {
       applyOpen: this.state.applyOpen, sent: this.state.sent, notSent: !this.state.sent,
       openApply: function () { self.setState({ applyOpen: true, sent: false }); },
       closeApply: function () { self.setState({ applyOpen: false }); },
-      submitApply: function () { self.setState({ sent: true }); }
+      submitApply: function (ev) { var d = ev && ev.target ? ev.target.closest('[role="dialog"]') : '[role="dialog"]'; csepSend('Application for selection (scholarship)', d).then(function (ok) { if (ok) self.setState({ sent: true }); }); }
     };
   }
 }
@@ -579,5 +579,6 @@ var q0=new URLSearchParams(location.search).get('open');
 if(q0==='apply')comp.setState({applyOpen:true,sent:false});
 })();
 </script>
+<script src="assets/forms.js"></script>
 </body>
 </html>
