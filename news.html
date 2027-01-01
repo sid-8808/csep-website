@@ -51,7 +51,11 @@ section > div{padding-top:56px !important;padding-bottom:56px !important}
 .nw-block.india{background:linear-gradient(135deg,#143CAA,#14215C)}
 .nw-block.world{background:linear-gradient(135deg,#0E1748,#1EA0DC)}
 .nw-block::before{content:"";position:absolute;inset:0;background-image:repeating-linear-gradient(-60deg,rgba(30,160,220,.16) 0 2px,transparent 2px 28px)}
-.nw-block span{position:relative;font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;font-size:44px;line-height:.9;text-transform:uppercase}
+.nw-block span{position:relative;font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;font-size:clamp(52px,7vw,76px);line-height:.9;text-transform:uppercase}
+.nw-block em{position:relative;font-style:normal;font-weight:700;font-size:15px;margin-top:8px;color:#fff;max-width:20ch}
+.nw-badge{position:absolute;left:0;bottom:0;z-index:2;background:rgba(14,23,72,.9);color:#fff;padding:10px 16px;display:flex;flex-direction:column;max-width:80%}
+.nw-badge b{font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;font-size:30px;line-height:1;text-transform:uppercase;color:#1EA0DC}
+.nw-badge i{font-style:normal;font-size:13px;font-weight:700}
 .nw-block small{position:relative;font-weight:700;letter-spacing:.14em;font-size:12px;color:#8FD3F2;margin-bottom:6px}
 .nw-tag{position:absolute;left:14px;top:14px;background:#1EA0DC;color:#0E1748;font-family:'Barlow Condensed',sans-serif;font-weight:800;letter-spacing:.08em;font-size:14px;padding:4px 10px;text-transform:uppercase;z-index:2}
 .nw-body{flex:1;min-width:0;padding:22px 26px;display:flex;flex-direction:column;gap:10px}
@@ -59,8 +63,9 @@ section > div{padding-top:56px !important;padding-bottom:56px !important}
 .nw-meta{font-size:13px;color:#6B7088}
 .nw-meta b{color:#221F1F}
 .nw-body p{margin:0;line-height:1.6;color:#33384A;font-size:16px}
-.nw-more{margin-top:auto;padding-top:6px;font-size:14px;color:#4A4F63}
-.nw-more a{font-weight:700;color:#143CAA}
+.nw-more{margin:auto -26px -22px;padding:14px 26px;font-size:14px;color:#4A4F63;background:#F4F6FB;border-top:1px solid #E3E7F1;text-decoration:none;display:block}
+.nw-more:hover{background:#E8EDF8}
+.nw-more b{color:#143CAA;text-decoration:underline}
 .nw-empty{text-align:center;padding:60px 20px;color:#4A4F63}
 .nw-note{max-width:980px;margin:0 auto;padding:0 24px 48px;font-size:13px;color:#6B7088}
 @media (max-width:899px){
@@ -71,7 +76,7 @@ section > div{padding-top:56px !important;padding-bottom:56px !important}
  .nw-media{flex:0 0 36svh}
  .nw-body{padding:18px 18px 20px}
  .nw-body h2{font-size:24px}
- .nw-more{border-top:1px solid #E3E7F1;padding-top:12px}
+ .nw-more{margin:auto -18px -20px;padding:14px 18px}
  html{scroll-snap-type:y proximity}
 }
 </style>
@@ -99,11 +104,11 @@ section > div{padding-top:56px !important;padding-bottom:56px !important}
   <main>
     <div class="nw-top"><div class="nw-top-in">
       <h1>Squash news in short</h1>
-      <p>CSEP, Indian and world squash in 60 words or less. Updated every morning at 8am IST. <span id="nwUpdated"></span></p>
+      <p>CSEP, Indian and world squash in 60 words or less. Facts only. Updated every morning at 8am IST. <span id="nwUpdated"></span></p>
     </div></div>
     <div class="nw-filters" role="toolbar" aria-label="Filter news"><div class="nw-filters-in" id="nwFilters"></div></div>
     <div class="nw-list" id="nwList" aria-live="polite"></div>
-    <p class="nw-note">Summaries are written by the CSEP team. Full stories belong to their publishers: tap the source link to read the original.</p>
+    <p class="nw-note">Summaries are written by the CSEP team and stick to facts. Full stories belong to their publishers: tap the bottom of a card to read the original.</p>
   </main>
 
   <footer style="background: #221F1F; color: #C9CFE6;">
@@ -142,16 +147,17 @@ section > div{padding-top:56px !important;padding-bottom:56px !important}
     var img = safeImg(x.image), url = safeUrl(x.url), ext = /^https:/.test(url);
     var label = x.category === 'CSEP' ? 'CSEP' : x.category === 'India' ? 'India' : 'World';
     var kicker = label === 'CSEP' ? 'CHIRIPAL SQUASH' : label === 'India' ? 'INDIAN SQUASH' : 'WORLD SQUASH';
+    var st = x.stat && x.stat.value ? x.stat : null;
     var media = img
-      ? '<img src="' + esc(img) + '" alt="" loading="lazy">'
-      : '<div class="nw-block ' + label.toLowerCase() + '"><small>' + kicker + '</small><span>' + esc(fmt(x.date).split(' ').slice(0, 2).join(' ')) + '</span></div>';
+      ? '<img src="' + esc(img) + '" alt="" loading="lazy">' + (st ? '<div class="nw-badge"><b>' + esc(st.value) + '</b><i>' + esc(st.label) + '</i></div>' : '')
+      : '<div class="nw-block ' + label.toLowerCase() + '"><small>' + kicker + '</small><span>' + esc(st ? st.value : fmt(x.date).split(' ').slice(0, 2).join(' ')) + '</span>' + (st ? '<em>' + esc(st.label) + '</em>' : '') + '</div>';
     return '<article class="nw-card">' +
       '<div class="nw-media"><span class="nw-tag">' + label + '</span>' + media + '</div>' +
       '<div class="nw-body">' +
         '<h2>' + esc(x.title) + '</h2>' +
         '<div class="nw-meta">short by <b>CSEP</b> · ' + fmt(x.date) + '</div>' +
         '<p>' + esc(x.summary) + '</p>' +
-        '<div class="nw-more">Read more at <a href="' + esc(url) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '>' + esc(x.source) + (ext ? ' ↗' : '') + '</a></div>' +
+        '<a class="nw-more" href="' + esc(url) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '>Tap to read the full story at <b>' + esc(x.source) + '</b>' + (ext ? ' ↗' : '') + '</a>' +
       '</div></article>';
   }
   function renderList() {

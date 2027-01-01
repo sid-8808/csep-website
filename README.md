@@ -31,5 +31,5 @@ pushes to `main`, and Vercel redeploys the site.
 
 - Add stories: `python3 tools/update_news.py new-items.json` (checks length, links, images; skips duplicates)
 - Take a story down: `python3 tools/update_news.py --remove <id>` (the id is in `news-data.js`)
-- Summaries are our own words (60 words max). Every card links to the original story.
+- House rules: one card per story, headline + summary of 60 words or fewer + a visual (CSEP photo or a stat infographic). Facts only, no opinions or hype; the helper rejects opinion words. Tapping the bottom of a card opens the original story.
   Only CSEP's own photos from `assets/` are used; other stories get a brand block.
