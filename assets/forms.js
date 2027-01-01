@@ -42,11 +42,17 @@
     else if (b.getAttribute('data-label')) { b.textContent = b.getAttribute('data-label'); b.disabled = false; }
   }
 
+  var ENABLED = false; // FormSubmit went offline (Dec 2026). Set true once a working backend is wired.
+
   window.csepSend = function (subject, root, extra) {
     root = typeof root === 'string' ? document.querySelector(root) : root;
     if (!root) return Promise.resolve(false);
     var list = fields(root);
     if (!validate(list)) return Promise.resolve(false);
+    if (!ENABLED) {
+      alert('Online forms are being set up. Please email your details' + (subject.indexOf('Application') === 0 ? ' and CV' : '') + ' to ' + INBOX + ' with the subject "' + subject + '". We reply within 9 working days.');
+      return Promise.resolve(false);
+    }
     busy(root, true);
 
     var data = [];
