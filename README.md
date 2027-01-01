@@ -22,3 +22,14 @@ A clickable, static design preview of the CSEP website. Open `index.html` in a b
 ## Production build (next phase)
 
 Next.js with a headless CMS, so the team can update competitions, results, news and athletes. Form submissions go to email or a CRM, and SRFI rankings and Instagram sync automatically.
+
+## News page (`news.html`)
+
+Squash news in short: CSEP, Indian and world squash, with filters at the top.
+Stories live in `news-data.js`. A scheduled task refreshes it every morning at about 8am IST,
+pushes to `main`, and Vercel redeploys the site.
+
+- Add stories: `python3 tools/update_news.py new-items.json` (checks length, links, images; skips duplicates)
+- Take a story down: `python3 tools/update_news.py --remove <id>` (the id is in `news-data.js`)
+- Summaries are our own words (60 words max). Every card links to the original story.
+  Only CSEP's own photos from `assets/` are used; other stories get a brand block.

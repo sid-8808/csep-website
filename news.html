@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Squash News | Chiripal Squash Excellence Programme</title>
+<meta name="description" content="Squash news in short: CSEP, Indian and world squash, updated every morning.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&amp;family=DM+Sans:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:#143CAA}a:hover{color:#14215C}
+.diag{background-image:repeating-linear-gradient(-60deg,rgba(30,160,220,.08) 0 2px,transparent 2px 28px)}
+@media (min-width: 900px){.site-header{position:sticky;top:0;z-index:40;box-shadow:0 2px 12px rgba(0,0,0,.25)}html{scroll-padding-top:96px}}
+
+.nav-toggle{display:none}
+@media (max-width: 899px){
+.nav-toggle{display:flex}
+.site-header{position:sticky;top:0;z-index:40;box-shadow:0 2px 12px rgba(0,0,0,.25)}
+.site-header nav{padding-top:10px !important;padding-bottom:10px !important}
+.site-header nav > a img{height:40px !important}
+.nav-links{display:none !important;width:100%;flex-direction:column;align-items:stretch !important;gap:0 !important;padding:8px 0 12px}
+.nav-links.open{display:flex !important}
+.nav-links a{padding:14px 0 !important;border-top:1px solid rgba(255,255,255,.1);border-bottom:0 !important}
+.nav-links a:last-child{margin-top:12px;text-align:center;border-top:0}
+.util-tag{display:none}
+html{scroll-padding-top:72px}
+}
+@media (max-width: 600px){
+section > div{padding-top:56px !important;padding-bottom:56px !important}
+.stat-num{font-size:48px !important}
+}
+
+/* News page */
+.nw-wrap{font-family:'DM Sans',system-ui,sans-serif;color:#221F1F;background:#EEF1F8;min-height:100vh}
+.nw-top{background:#14215C;color:#fff}
+.nw-top-in{max-width:980px;margin:0 auto;padding:40px 24px 28px}
+.nw-top h1{margin:0;font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;font-size:clamp(40px,7vw,64px);line-height:1;text-transform:uppercase}
+.nw-top p{margin:10px 0 0;color:#C9CFE6;font-size:15px}
+.nw-filters{position:sticky;top:var(--hdr,80px);z-index:30;background:#FFFFFF;border-bottom:1px solid #D9DEEC}
+.nw-filters-in{max-width:980px;margin:0 auto;padding:12px 24px;display:flex;gap:10px;overflow-x:auto;scrollbar-width:none}
+.nw-filters-in::-webkit-scrollbar{display:none}
+.nw-chip{flex:0 0 auto;border:1px solid #14215C;background:#fff;color:#14215C;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:17px;letter-spacing:.06em;text-transform:uppercase;padding:8px 18px;border-radius:999px;cursor:pointer;min-height:40px}
+.nw-chip[aria-pressed="true"]{background:#14215C;color:#fff}
+.nw-chip .n{opacity:.65;margin-left:6px;font-size:14px}
+.nw-list{max-width:980px;margin:0 auto;padding:24px;display:flex;flex-direction:column;gap:20px}
+.nw-card{background:#fff;display:flex;box-shadow:0 2px 10px rgba(20,33,92,.08);border-radius:4px;overflow:hidden;min-height:250px}
+.nw-media{flex:0 0 38%;position:relative;overflow:hidden;background:#14215C}
+.nw-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 25%}
+.nw-block{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:22px;color:#fff;background:linear-gradient(135deg,#14215C,#0E1748)}
+.nw-block.india{background:linear-gradient(135deg,#143CAA,#14215C)}
+.nw-block.world{background:linear-gradient(135deg,#0E1748,#1EA0DC)}
+.nw-block::before{content:"";position:absolute;inset:0;background-image:repeating-linear-gradient(-60deg,rgba(30,160,220,.16) 0 2px,transparent 2px 28px)}
+.nw-block span{position:relative;font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;font-size:44px;line-height:.9;text-transform:uppercase}
+.nw-block small{position:relative;font-weight:700;letter-spacing:.14em;font-size:12px;color:#8FD3F2;margin-bottom:6px}
+.nw-tag{position:absolute;left:14px;top:14px;background:#1EA0DC;color:#0E1748;font-family:'Barlow Condensed',sans-serif;font-weight:800;letter-spacing:.08em;font-size:14px;padding:4px 10px;text-transform:uppercase;z-index:2}
+.nw-body{flex:1;min-width:0;padding:22px 26px;display:flex;flex-direction:column;gap:10px}
+.nw-body h2{margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:27px;line-height:1.08;text-transform:uppercase;color:#14215C}
+.nw-meta{font-size:13px;color:#6B7088}
+.nw-meta b{color:#221F1F}
+.nw-body p{margin:0;line-height:1.6;color:#33384A;font-size:16px}
+.nw-more{margin-top:auto;padding-top:6px;font-size:14px;color:#4A4F63}
+.nw-more a{font-weight:700;color:#143CAA}
+.nw-empty{text-align:center;padding:60px 20px;color:#4A4F63}
+.nw-note{max-width:980px;margin:0 auto;padding:0 24px 48px;font-size:13px;color:#6B7088}
+@media (max-width:899px){
+ .nw-top-in{padding:28px 20px 20px}
+ .nw-filters-in{padding:10px 16px}
+ .nw-list{padding:12px;gap:12px}
+ .nw-card{flex-direction:column;min-height:calc(100svh - 136px);scroll-snap-align:start;scroll-margin-top:calc(var(--hdr,60px) + 64px)}
+ .nw-media{flex:0 0 36svh}
+ .nw-body{padding:18px 18px 20px}
+ .nw-body h2{font-size:24px}
+ .nw-more{border-top:1px solid #E3E7F1;padding-top:12px}
+ html{scroll-snap-type:y proximity}
+}
+</style>
+<style>html,body{overflow-x:clip}</style>
+</head>
+<body>
+<div class="nw-wrap">
+  <header class="site-header" style="background: #14215C; border-bottom: 1px solid rgba(255,255,255,.1);">
+    <nav style="max-width: 1320px; margin: 0 auto; padding: 14px 24px; display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: center; justify-content: space-between;">
+      <a href="index.html" aria-label="Chiripal Squash Excellence home" style="display: flex;"><img src="assets/logo-white.png" alt="Chiripal Squash Excellence" style="height: 52px; width: auto;"></a>
+      <button type="button" class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" style="width: 44px; height: 44px; border: 1px solid rgba(255,255,255,.35); background: transparent; color: #FFFFFF; cursor: pointer; align-items: center; justify-content: center;"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2"><path id="navIcon" d="M3 6h16M3 11h16M3 16h16"></path></svg></button>
+      <div id="navLinks" class="nav-links" style="display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: center; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 18px; letter-spacing: .06em; text-transform: uppercase;">
+        <a href="competitions.html" style="color: #FFFFFF; text-decoration: none; padding: 10px 0;">Competitions</a>
+        <a href="champions.html" style="color: #FFFFFF; text-decoration: none; padding: 10px 0;">Champions</a>
+        <a href="clinics.html" style="color: #FFFFFF; text-decoration: none; padding: 10px 0;">Clinics &amp; Camps</a>
+        <a href="index.html#pillars" style="color: #FFFFFF; text-decoration: none; padding: 10px 0;">Coaching</a>
+        <a href="index.html#coe" style="color: #FFFFFF; text-decoration: none; padding: 10px 0;">Centre of Excellence</a>
+        <a href="news.html" aria-current="page" style="color: #1EA0DC; text-decoration: none; padding: 10px 0; border-bottom: 3px solid #1EA0DC;">News</a>
+        <a href="https://csep-dashboard.vercel.app/login" title="Login for CSEP athletes and staff" style="color: #FFFFFF; text-decoration: none; padding: 10px 0; display: inline-flex; gap: 6px; align-items: center;"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="5.5" r="3"></circle><path d="M2.5 14.5c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5"></path></svg>Login</a>
+        <a href="clinics.html" style="background: #1EA0DC; color: #0E1748; text-decoration: none; padding: 12px 22px; border-radius: 2px;">Register</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <div class="nw-top"><div class="nw-top-in">
+      <h1>Squash news in short</h1>
+      <p>CSEP, Indian and world squash in 60 words or less. Updated every morning at 8am IST. <span id="nwUpdated"></span></p>
+    </div></div>
+    <div class="nw-filters" role="toolbar" aria-label="Filter news"><div class="nw-filters-in" id="nwFilters"></div></div>
+    <div class="nw-list" id="nwList" aria-live="polite"></div>
+    <p class="nw-note">Summaries are written by the CSEP team. Full stories belong to their publishers: tap the source link to read the original.</p>
+  </main>
+
+  <footer style="background: #221F1F; color: #C9CFE6;">
+    <div style="max-width: 1320px; margin: 0 auto; padding: 32px 24px; display: flex; flex-wrap: wrap; gap: 12px 28px; font-size: 14px; align-items: center;">
+      <img src="assets/logo-white.png" alt="Chiripal Squash Excellence" style="height: 40px; width: auto;">
+      <a href="index.html" style="color: #C9CFE6;">Home</a>
+      <a href="competitions.html" style="color: #C9CFE6;">Competitions</a>
+      <a href="champions.html" style="color: #C9CFE6;">Champions</a>
+      <a href="clinics.html" style="color: #C9CFE6;">Clinics &amp; Camps</a>
+      <a href="https://www.instagram.com/squashexcellenceprogramme/" target="_blank" rel="noopener" style="color: #C9CFE6;">Instagram</a>
+      <a href="https://csep-dashboard.vercel.app/login" style="color: #C9CFE6;">Athlete &amp; staff login</a>
+      <span style="margin-left: auto;">© 2027 Chiripal Group</span>
+    </div>
+  </footer>
+</div>
+<script src="news-data.js"></script>
+<script>
+(function () {
+  var data = window.CSEP_NEWS || { items: [] };
+  var cats = [['All', 'All'], ['CSEP', 'CSEP'], ['India', 'Indian squash'], ['World', 'World squash']];
+  var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function fmt(d) { var p = String(d).split('-'); return (+p[2]) + ' ' + MON[(+p[1]) - 1] + ' ' + p[0]; }
+  function safeUrl(u) { return /^(https:\/\/|[a-z0-9-]+\.html$)/i.test(u || '') ? u : '#'; }
+  function safeImg(u) { return /^assets\/[\w\/.-]+$/.test(u || '') ? u : ''; }
+  var current = new URLSearchParams(location.search).get('cat') || 'All';
+  if (!cats.some(function (c) { return c[0] === current; })) current = 'All';
+
+  function renderFilters() {
+    document.getElementById('nwFilters').innerHTML = cats.map(function (c) {
+      var n = c[0] === 'All' ? data.items.length : data.items.filter(function (x) { return x.category === c[0]; }).length;
+      return '<button type="button" class="nw-chip" data-cat="' + c[0] + '" aria-pressed="' + (c[0] === current) + '">' + esc(c[1]) + '<span class="n">' + n + '</span></button>';
+    }).join('');
+  }
+  function card(x) {
+    var img = safeImg(x.image), url = safeUrl(x.url), ext = /^https:/.test(url);
+    var label = x.category === 'CSEP' ? 'CSEP' : x.category === 'India' ? 'India' : 'World';
+    var kicker = label === 'CSEP' ? 'CHIRIPAL SQUASH' : label === 'India' ? 'INDIAN SQUASH' : 'WORLD SQUASH';
+    var media = img
+      ? '<img src="' + esc(img) + '" alt="" loading="lazy">'
+      : '<div class="nw-block ' + label.toLowerCase() + '"><small>' + kicker + '</small><span>' + esc(fmt(x.date).split(' ').slice(0, 2).join(' ')) + '</span></div>';
+    return '<article class="nw-card">' +
+      '<div class="nw-media"><span class="nw-tag">' + label + '</span>' + media + '</div>' +
+      '<div class="nw-body">' +
+        '<h2>' + esc(x.title) + '</h2>' +
+        '<div class="nw-meta">short by <b>CSEP</b> · ' + fmt(x.date) + '</div>' +
+        '<p>' + esc(x.summary) + '</p>' +
+        '<div class="nw-more">Read more at <a href="' + esc(url) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '>' + esc(x.source) + (ext ? ' ↗' : '') + '</a></div>' +
+      '</div></article>';
+  }
+  function renderList() {
+    var items = data.items.filter(function (x) { return current === 'All' || x.category === current; })
+      .sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
+    document.getElementById('nwList').innerHTML = items.length ? items.map(card).join('') : '<div class="nw-empty">No stories here yet. Check back tomorrow morning.</div>';
+  }
+  document.getElementById('nwFilters').addEventListener('click', function (e) {
+    var b = e.target.closest('.nw-chip'); if (!b) return;
+    current = b.getAttribute('data-cat');
+    var u = new URL(location.href); if (current === 'All') u.searchParams.delete('cat'); else u.searchParams.set('cat', current);
+    try { history.replaceState(null, '', u); } catch (err) {}
+    renderFilters(); renderList();
+    var top = document.querySelector('.nw-top'); if (window.scrollY > top.offsetTop + top.offsetHeight) window.scrollTo({ top: top.offsetTop + top.offsetHeight - document.querySelector('.site-header').offsetHeight });
+  });
+  if (data.updated) { var d = new Date(data.updated); if (!isNaN(d)) document.getElementById('nwUpdated').textContent = 'Last update: ' + d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' }) + '.'; }
+  var t = document.getElementById('navToggle'), l = document.getElementById('navLinks'), ic = document.getElementById('navIcon');
+  t.addEventListener('click', function () {
+    var o = l.classList.toggle('open');
+    t.setAttribute('aria-expanded', o); t.setAttribute('aria-label', o ? 'Close menu' : 'Open menu');
+    ic.setAttribute('d', o ? 'M5 5l12 12M17 5L5 17' : 'M3 6h16M3 11h16M3 16h16');
+  });
+  function setHdr() { var h = document.querySelector('.site-header'); document.documentElement.style.setProperty('--hdr', h.offsetHeight + 'px'); }
+  setHdr(); window.addEventListener('resize', setHdr);
+  renderFilters(); renderList();
+})();
+</script>
+</body>
+</html>
